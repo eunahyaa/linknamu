@@ -15,35 +15,40 @@ export type LinkItem = {
   url: string;
   description?: string;
   icon: "github" | "linkedin" | "instagram" | "youtube" | "blog" | "link";
+  /** 있으면 아이콘 대신 이 이모지를 카드 앞에 보여 줍니다. */
+  emoji?: string;
 };
 
 export const profile: Profile = {
-  name: "김클로", // TODO: 내 이름
-  bio: "세계 최강 바이브코더", // TODO: 한 줄 소개
-  image: "/profile.svg", // TODO: public/에 내 사진을 넣고 경로 변경 (예: "/me.jpg")
+  name: "고은아",
+  bio: "AI학습 배우는 초등 고학년 학부모 | 요즘에는 AI 개발에 관심이 많아요",
+  image: "/profile.jpg", // public/profile.jpg
 };
 
 export const links: LinkItem[] = [
   {
     id: "github",
-    title: "GitHub",
-    url: "https://github.com/", // TODO: 내 GitHub 주소
+    title: "깃허브",
+    url: "https://github.com/?locale=ko-kr",
     description: "만든 프로젝트 모아보기",
     icon: "github",
-  },
-  {
-    id: "linkedin",
-    title: "LinkedIn",
-    url: "https://www.linkedin.com/", // TODO: 내 LinkedIn 주소
-    description: "경력과 이력",
-    icon: "linkedin",
+    emoji: "💻",
   },
   {
     id: "blog",
-    title: "Blog",
-    url: "https://example.com/", // TODO: 내 블로그 주소
-    description: "개발 일지와 회고",
+    title: "블로그",
+    url: "https://blog.naver.com/aibaobei238",
+    description: "AI 공부 기록",
     icon: "blog",
+    emoji: "✍️",
+  },
+  {
+    id: "email",
+    title: "이메일",
+    url: "mailto:kea8648@gmail.com",
+    description: "kea8648@gmail.com",
+    icon: "link",
+    emoji: "📧",
   },
 ];
 
