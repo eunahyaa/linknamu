@@ -40,18 +40,25 @@ export default function LinkList({ links }: { links: LinkItem[] }) {
 
   return (
     <ul className="mt-10 flex flex-col gap-5">
-      {links.map((link) => (
+      {links.map((link) => {
+        const isMail = link.url.startsWith("mailto:");
+        return (
         <li key={link.id}>
           <a
             href={link.url}
-            target="_blank"
-            rel="noopener noreferrer"
+            {...(isMail ? {} : { target: "_blank", rel: "noopener noreferrer" })}
             onClick={() => recordClick(link.id)}
-            aria-label={`${link.title} 새 탭에서 열기`}
+            aria-label={isMail ? `${link.title} 보내기` : `${link.title} 새 탭에서 열기`}
             className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white/80 px-5 py-4 shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md hover:shadow-sky-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 dark:border-slate-700 dark:bg-slate-800/70 dark:hover:border-sky-500 dark:hover:shadow-black/30 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
           >
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600 dark:bg-slate-700 dark:text-sky-300">
-              <LinkIcon name={link.icon} />
+              {link.emoji ? (
+                <span className="text-xl leading-none" aria-hidden="true">
+                  {link.emoji}
+                </span>
+              ) : (
+                <LinkIcon name={link.icon} />
+              )}
             </span>
             <span className="min-w-0 flex-1 text-left">
               <span className="block truncate font-semibold text-slate-900 dark:text-white">
@@ -73,7 +80,8 @@ export default function LinkList({ links }: { links: LinkItem[] }) {
             )}
           </a>
         </li>
-      ))}
+        );
+      })}
     </ul>
   );
 }
