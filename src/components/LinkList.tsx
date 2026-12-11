@@ -7,18 +7,20 @@ import { LinkIcon } from "./Icons";
 type Counts = Record<string, number>;
 
 export default function LinkList({ links }: { links: LinkItem[] }) {
-  const [counts, setCounts] = useState<Counts>({});
-  const [enabled, setEnabled] = useState(false);
+  // 서버에서 받은 값과 이 페이지에서 누른 횟수를 따로 두어,
+  // 조회 응답이 늦게 도착해도 먼저 누른 클릭이 덮어써지지 않게 합니다.
+  const [serverCounts, setServerCounts] = useState<Counts>({});
+  const [localClicks, setLocalClicks] = useState<Counts>({});
 
   useEffect(() => {
-    fetch("/api/clicks")
+    // 페이지가 열릴 때 모든 링크의 클릭 수를 한 번에 가져옵니다.
+    fetch("/api/clicks", { cache: "no-store" })
       .then((r) => r.json())
-      .then((data: { counts: Counts; enabled: boolean }) => {
-        setCounts(data.counts ?? {});
-        setEnabled(Boolean(data.enabled));
-      })
-      .catch(() => setEnabled(false));
+      .then((data: { counts?: Counts }) => setServerCounts(data.counts ?? {}))
+      .catch(() => {}); // 실패하면 0회로 둡니다.
   }, []);
+
+  const countOf = (id: string) => (serverCounts[id] ?? 0) + (localClicks[id] ?? 0);
 
   function recordClick(id: string) {
     // 새 탭이 열려도 요청이 끊기지 않도록 sendBeacon을 우선 사용합니다.
@@ -35,7 +37,7 @@ export default function LinkList({ links }: { links: LinkItem[] }) {
         keepalive: true,
       }).catch(() => {});
     }
-    if (enabled) setCounts((c) => ({ ...c, [id]: (c[id] ?? 0) + 1 }));
+    setLocalClicks((c) => ({ ...c, [id]: (c[id] ?? 0) + 1 }));
   }
 
   return (
@@ -70,14 +72,12 @@ export default function LinkList({ links }: { links: LinkItem[] }) {
                 </span>
               )}
             </span>
-            {enabled && (
-              <span
-                className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium tabular-nums text-slate-500 dark:bg-slate-700 dark:text-slate-300"
-                aria-label={`클릭 ${counts[link.id] ?? 0}회`}
-              >
-                {(counts[link.id] ?? 0).toLocaleString("ko-KR")}
-              </span>
-            )}
+            <span
+              className="shrink-0 text-xs tabular-nums text-slate-400 dark:text-slate-500"
+              aria-label={`클릭 ${countOf(link.id)}회`}
+            >
+              {countOf(link.id).toLocaleString("ko-KR")}회
+            </span>
           </a>
         </li>
         );

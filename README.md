@@ -34,5 +34,5 @@ src/
 
 ## 배포 (Vercel)
 
-Vercel 프로젝트 설정 → Environment Variables에 `MONGODB_URI`, `MONGODB_DB`를 추가하세요.
+Vercel 프로젝트 설정 → Environment Variables에 `MONGODB_URL`, `MONGODB_DB`를 추가하세요.
 MongoDB Atlas의 Network Access에서 Vercel 접속을 허용해야 합니다(예: `0.0.0.0/0`).
